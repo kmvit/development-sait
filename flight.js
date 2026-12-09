@@ -6,9 +6,8 @@ const apartmentTour = (() => {
   const status = dialog.querySelector('.tour-status');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const filmAsset = (layout, extension) => 'assets/tour/'+layout.slug+'.'+extension+'?v=2';
-  const filmByQueue = {1: 'q1-42-42', 2: 'q2-40-37'};
-  // Offsets of the interior clips in the full films used by the route samples.
-  const interiorCue = {'q1-42-42': 2.93, 'q2-40-37': 3.75};
+  const filmSlug = 'q1-42-42';
+  const interiorCue = 2.93; // Interior clip offset in the recorded route.
   // First frame of the Blender window clip, projected onto the 768 × 512 facade.
   const windowFrame = {x: 254.63736, y: 176.48018, width: 259.17156, height: 127.74619};
   const example = dialog.querySelector('.tour-example');
@@ -27,7 +26,7 @@ const apartmentTour = (() => {
 
   function moveMarker() {
     if (routeMap.hidden || !routePoints.length) return;
-    const time = video.currentTime + (matchedWindow ? 0 : interiorCue[film.slug]);
+    const time = video.currentTime + (matchedWindow ? 0 : interiorCue);
     const next = routePoints.findIndex(point => point[0] > time);
     const a = routePoints[next < 0 ? routePoints.length-1 : Math.max(0,next-1)];
     const b = next < 0 ? a : routePoints[next];
@@ -74,7 +73,7 @@ const apartmentTour = (() => {
       showWindowPlan(windowPlans[0].slug);
       return;
     }
-    const featured = windowPlans.find(layout => filmByQueue[layout.queue] === layout.slug) ?? windowPlans[0];
+    const featured = windowPlans.find(layout => layout.slug === filmSlug) ?? windowPlans[0];
     openPanel('<p class="window-address">'+address()+'</p><h2>Планировки проёма</h2>'+
       '<p class="note">Демонстрационная подборка. Эти же схемы показаны в проёмах этого ряда на других этажах.</p>'+
       insideButton(featured)+'<div class="units">'+windowPlans.map(layout => layoutButton(layout,true)).join('')+'</div>');
@@ -91,8 +90,8 @@ const apartmentTour = (() => {
     const layout = windowPlans.find(item => item.slug === slug);
     if (!layout) return;
     selection = layout;
-    film = layoutBySlug.get(filmByQueue[layout.queue]);
-    matchedWindow = slug === 'q1-42-42' && current === 0 && level === 5 && hit.dataset.bay === '5';
+    film = layoutBySlug.get(filmSlug);
+    matchedWindow = slug === filmSlug && current === 0 && level === 5 && hit.dataset.bay === '5';
     example.hidden = film === selection;
     video.setAttribute('aria-label', example.hidden ? 'Пролёт по выбранной планировке' : example.textContent);
     tourFloor = level;
