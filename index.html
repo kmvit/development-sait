@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171512"><meta name="description" content="Демонстрация жилого комплекса. Интерактивный фасад, планировки квартир, карта территории и информация о комплексе."><title>Жилой квартал — интерактивное демо</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="catalog.css"><link rel="stylesheet" href="territory.css"><link rel="stylesheet" href="motion.css?v=2"><link rel="stylesheet" href="flight.css?v=5"><link rel="stylesheet" href="project.css?v=7"><link rel="preload" as="image" href="assets/catalog/interior-2.webp"><script defer src="catalog.js?v=3"></script><script defer src="territory-data.js?v=3"></script><script defer src="motion.js?v=3"></script><script defer src="territory.js?v=3"></script><script defer src="flight.js?v=10"></script><script defer src="app.js?v=9"></script><link rel="stylesheet" href="arrival.css?v=12"><script defer src="arrival.js?v=13"></script></head>
+<body>
+<header class="site-header demo-header">
+  <a class="brand" href="./" aria-label="Жилой квартал, к началу">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>Жилой квартал<small>Интерактивное демо</small></span>
+  </a>
+  <nav aria-label="Основная навигация">
+    <a href="#journey">Пролёт</a>
+    <a href="#territory">Генплан</a>
+    <a href="#about">О квартале</a>
+    <a href="#gallery">Интерьеры</a>
+  </nav>
+  <details class="mobile-navigation">
+    <summary>Разделы</summary>
+    <nav aria-label="Разделы сайта">
+      <a href="#journey">Пролёт</a>
+      <a href="#territory">Генплан</a>
+      <a href="#about">О квартале</a>
+      <a href="#gallery">Интерьеры</a>
+    </nav>
+  </details>
+  <a class="header-cta" href="#facades">Выбрать квартиру <span aria-hidden="true">↗</span></a>
+</header>
+<main class="project-scenes">
+<section id="journey" aria-label="Строительство и выбор окна">
+  <div id="facades" aria-hidden="true"></div>
+  <div class="journey-screen">
+<div class="facade-screen">
+<section class="hero" tabindex="-1" aria-label="Фасад корпуса"><div class="stage" id="stage"><div class="camera"><svg id="scene" role="group" aria-label="Интерактивный фасад"></svg>
+</div></div>
+<button id="floorAction" class="floorAction" hidden><span id="floorNumber"></span><span>Планировки проёма</span></button></section>
+<section class="selector"><div class="selectorTitle"><small id="house"></small><div><strong id="num"></strong> <span id="facadeTotal"></span></div></div><div id="tabs"></div><button class="primary" id="floors">Выбрать этаж</button><div class="arrows"><button id="prev" aria-label="Предыдущий фасад">←</button><button id="next" aria-label="Следующий фасад">→</button></div></section>
+</div>
+    <div class="journey-film">
+    <canvas width="96" height="54" aria-hidden="true"></canvas>
+    <video muted playsinline preload="none" poster="assets/hero/journey-02.jpg"
+      data-src="assets/hero/build-02.mp4" aria-label="Подлёт к дому и строительство"></video>
+    </div>
+    <h1>Жилой квартал</h1>
+    <p class="scroll-hint"><strong>От первого кадра<br>до готового дома</strong><span class="scroll-hint-mobile">Листайте, чтобы начать <i aria-hidden="true">↓</i></span><span class="scroll-hint-desktop">Прокрутите вниз <i aria-hidden="true">↓</i></span></p>
+  </div>
+</section>
+<div class="scene-track" id="territory">
+<section class="scene-surface territory" aria-labelledby="territory-heading">
+<div class="scene-visual" aria-hidden="true"></div>
+<div class="scene-content">
+<div class="territory-head"><div><h2 id="territory-heading">Генплан комплекса</h2><p>Выберите корпус, площадку или другой объект на карте.</p></div><div id="map-filters" class="map-filters" aria-label="Категории объектов"></div></div>
+<div class="territory-layout">
+<div class="map-frame"><div id="map-scroll" class="map-scroll" tabindex="0" aria-label="Карта территории"><div id="map-world" class="map-world"><img id="map-base" alt="" draggable="false"><svg id="contours" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="map-pins"></div></div></div>
+<p id="map-location-note" hidden>Для этого объекта нет отметки на схеме.</p><div class="map-tools"><button id="map-minus" aria-label="Уменьшить карту">−</button><output id="map-scale">100%</output><button id="map-plus" aria-label="Увеличить карту">+</button></div></div>
+<aside class="map-info"><label for="map-list">Объекты территории</label><select id="map-list"></select><div id="map-details" aria-live="polite"></div></aside>
+</div></div></section></div>
+<div class="scene-track" id="about">
+<section class="scene-surface project-section project-about" aria-labelledby="about-heading">
+  <div class="scene-visual" aria-hidden="true"></div>
+  <div class="scene-content">
+  <div class="project-copy">
+    <h2 id="about-heading">Архитектура у воды</h2>
+    <p>Жилые корпуса образуют общий двор с прогулочными дорожками. Панорамное остекление открывает вид на воду и зелёные зоны.</p>
+    <dl class="project-facts">
+      <div><dt>Двор без машин</dt><dd>Скверы, прогулочные дорожки и площадки для игр и спорта.</dd></div>
+      <div><dt>Подземный паркинг</dt><dd>Из паркинга на жилые этажи можно подняться на лифте.</dd></div>
+      <div><dt>Подъезды для повседневной жизни</dt><dd>Места для колясок и велосипедов, лапомойки для питомцев.</dd></div>
+    </dl>
+    <a class="project-link" href="#territory">Посмотреть генплан</a>
+  </div>
+  </div>
+</section>
+</div>
+
+<div class="scene-track" id="gallery">
+<section class="scene-surface project-section project-gallery" aria-labelledby="gallery-heading">
+  <div class="scene-visual" aria-hidden="true"></div>
+  <div class="scene-content">
+  <div class="project-heading">
+    <h2 id="gallery-heading">Интерьеры</h2>
+    <p>Варианты оформления квартир в демонстрационном проекте.</p>
+  </div>
+  <div class="project-gallery-grid">
+    <figure><a href="assets/catalog/interior-2.webp"><img src="assets/catalog/interior-2.webp" alt="Открыть изображение кухни-гостиной" loading="lazy"></a><figcaption>Кухня-гостиная</figcaption></figure>
+    <figure><a href="assets/catalog/interior-0.webp"><img src="assets/catalog/interior-0.webp" alt="Открыть изображение детской" loading="lazy"></a><figcaption>Детская</figcaption></figure>
+    <figure><a href="assets/catalog/interior-1.webp"><img src="assets/catalog/interior-1.webp" alt="Открыть изображение кабинета" loading="lazy"></a><figcaption>Кабинет</figcaption></figure>
+    <figure><a href="assets/catalog/interior-3.webp"><img src="assets/catalog/interior-3.webp" alt="Открыть изображение гостиной с камином" loading="lazy"></a><figcaption>Гостиная с камином</figcaption></figure>
+  </div>
+  </div>
+</section>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div><strong>Жилой квартал</strong><p>Демонстрационная презентация жилого комплекса</p></div>
+  <a href="#journey">К началу ↑</a>
+</footer>
+<dialog id="panel"><button class="close" aria-label="Закрыть">×</button><div id="panelContent"></div></dialog><dialog id="tour" aria-labelledby="tour-title">
+  <video class="tour-video" muted playsinline preload="auto" aria-label="Пролёт по выбранной планировке"></video>
+  <canvas class="flight-facade" aria-hidden="true"></canvas>
+  <button class="tour-exit">К фасаду</button>
+  <button class="tour-skip">Завершить пролёт</button>
+  <p class="tour-example" hidden>Пример интерьера другой квартиры</p>
+  <div class="tour-route" hidden>
+    <button class="route-toggle" aria-expanded="false" aria-controls="route-map">Показать маршрут</button>
+    <div id="route-map" hidden>
+      <img alt="Маршрут камеры на планировке">
+      <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#9e5e25" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"/></svg>
+      <i aria-hidden="true"></i>
+    </div>
+  </div>
+  <p class="tour-status" role="status"></p>
+  <section class="tour-result" hidden>
+    <img class="result-plan" alt="Официальная планировка выбранной квартиры">
+    <div><p class="result-location"></p><h2 id="tour-title"></h2><p class="result-detail"></p>
+    <div class="tour-links"><button class="tour-replay">Повторить пролёт</button><button class="tour-plans">Карточка квартиры</button></div></div>
+  </section>
+</dialog></body></html>

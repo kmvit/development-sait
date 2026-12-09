@@ -1,0 +1,97 @@
+.facade-screen > .hero {flex:1 1 auto; height:auto; min-height:0; outline:none}
+.facade-screen .stage {position:absolute; inset:0; height:auto; background:var(--deep)}
+.facade-screen .hero::after {display:none}
+.facade-screen .stage::before {
+  display:block; inset:-45px;
+  background:var(--facade-image) center/cover;
+  filter:blur(32px) brightness(.42);
+}
+.facade-screen .selector {gap:clamp(8px,2vw,32px)}
+@media (max-width:1100px) {
+  .facade-screen .selectorTitle {display:none}
+  .facade-screen .selector .thumb {display:none}
+}
+@media (max-width:760px) {
+  .facade-screen .selector .arrows,.facade-screen .tab-label {display:none}
+  .facade-screen #floors {padding:8px; min-height:40px; font-size:13px}
+  .facade-screen .selector .tab {min-width:0; padding-inline:2px}
+}
+#journey {background:var(--deep); position:relative}
+#journey.scrub {--travel:600svh; height:calc(var(--scene-height) + var(--travel))}
+#facades {position:absolute; top:calc(var(--travel, 0px) * .87); scroll-margin-top:var(--header-height)}
+.journey-screen .facade-screen,.journey-film {position:absolute; inset:0}
+.journey-film {display:none; overflow:hidden; pointer-events:none; background:var(--deep)}
+.scrub .journey-film {display:block}
+.journey-film video {transform-origin:0 0}
+.journey-screen .facade-screen {background:var(--deep)}
+.journey-screen .facade-screen .camera {transition:none}
+.journey-screen {
+  position:sticky; top:var(--header-height); height:var(--scene-height);
+  overflow:hidden; background:#141612 url(assets/hero/journey-02.jpg) center/cover;
+}
+.journey-screen canvas,.journey-screen video {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+}
+.journey-screen canvas {filter:blur(26px) brightness(.54); transform:scale(1.16)}
+.journey-screen video {pointer-events:none}
+.journey-screen h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.journey-screen .scroll-hint {
+  position:absolute; inset:auto 0 0; margin:0; padding:60px 0 4svh; text-align:center;
+  font-size:15px; color:white; background:linear-gradient(transparent,#090806b8);
+  opacity:0; transition:opacity .25s; pointer-events:none;
+}
+.scroll-hint span {margin-left:8px;color:#ffe0a6}
+#journey.scrub:not(.moving) .scroll-hint {opacity:1}
+@media (max-aspect-ratio: 4/3), (min-aspect-ratio: 2/1) {
+  .journey-screen video {object-fit:contain}
+}
+.scroll-hint strong,.scroll-hint .scroll-hint-mobile {display:none}
+.scroll-hint i {font-style:normal;margin-inline-start:6px}
+@media (max-width:620px) and (orientation:portrait) {
+  .journey-film {background:#151610}
+  .journey-screen canvas {filter:blur(40px) brightness(.31);transform:scale(1.2)}
+  .journey-screen video {
+    --opening-height:min(67vw, 45%);
+    --flight-height:min(103vw, 65%);
+    inset:auto 0;
+    top:calc(10% + (40% - var(--flight-height) / 2) * var(--mobile-flight, 0));
+    height:calc(var(--opening-height) + (var(--flight-height) - var(--opening-height)) * var(--mobile-flight, 0));
+    object-fit:cover;
+  }
+  .journey-screen .scroll-hint {
+    top:calc(11% + min(67vw, 45%));
+    bottom:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
+    gap:clamp(14px,4svh,32px);
+    padding:12px var(--gutter) 26px;
+    text-align:left;
+    background:none;
+  }
+  .scroll-hint strong {
+    display:block;
+    font:500 clamp(31px,9vw,54px)/.98 var(--display-type);
+    letter-spacing:-.03em;
+  }
+  .scroll-hint .scroll-hint-desktop {display:none}
+  .scroll-hint .scroll-hint-mobile {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin:0;
+    color:#e4d8c0;
+    font-size:13px;
+  }
+  .scroll-hint i {
+    display:grid;
+    place-items:center;
+    width:28px;
+    height:28px;
+    margin:0;
+    border:1px solid #c6ab7870;
+    border-radius:50%;
+    color:#ffe0a6;
+  }
+}
