@@ -3,6 +3,7 @@
   const video = section.querySelector('video');
   const backdrop = section.querySelector('canvas');
   const context = backdrop.getContext('2d');
+  const standaloneFacade = document.documentElement.dataset.exhibit === 'apartment';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const screen = section.querySelector('.journey-screen');
   const facade = section.querySelector('.facade-screen');
@@ -68,7 +69,7 @@
   }
 
   async function configure() {
-    const active = !failed && !reduced.matches && !navigator.connection?.saveData;
+    const active = !standaloneFacade && !failed && !reduced.matches && !navigator.connection?.saveData;
     section.classList.toggle('scrub',active);
     if (!active) {
       reveal(1);

@@ -325,4 +325,5 @@ const stage=$('stage');
 stage.onpointerdown=e=>{start=[e.clientX,e.clientY]};
 stage.onpointercancel=()=>start=null;
 stage.onpointerup=e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){suppressUntil=Date.now()+350;select(current+(dx<0?1:-1))}};
-new ResizeObserver(fitScene).observe(stage);select(1);
+new ResizeObserver(fitScene).observe(stage);
+select(document.documentElement.dataset.exhibit === 'apartment' ? 0 : 1);

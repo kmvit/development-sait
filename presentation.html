@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eae4d7">
+  <meta name="description" content="Интерактивная презентация жилого квартала для застройщиков. Попробуйте управлять подлётом и зайти в квартиру через фасад.">
+  <title>Интерактивная презентация жилого квартала</title>
+  <link rel="stylesheet" href="presentation.css?v=1">
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="#start">Жилой квартал</a>
+    <nav aria-label="Слайды">
+      <a href="#construction">Строительство</a>
+      <a href="#apartment">Квартира</a>
+    </nav>
+  </header>
+  <main>
+    <section class="cover" id="start" aria-labelledby="cover-title">
+      <div class="cover-copy">
+        <h1 id="cover-title">Покажите квартал изнутри</h1>
+        <p>Интерактивный сайт для застройщика. Покупатель приближается к дому, видит, как он строится, и открывает квартиру прямо с фасада.</p>
+        <a class="action" href="#construction">Попробовать демо</a>
+      </div>
+      <img src="assets/hero/journey-02.jpg" alt="Вечерний вид жилого квартала с высоты">
+    </section>
+    <section class="slide" id="construction" aria-labelledby="construction-title">
+      <div class="slide-copy">
+        <h2 id="construction-title">От общего плана до готового дома</h2>
+        <p>Листайте прямо внутри кадра. Камера приблизится к дому, а стройка пройдёт от подготовки участка до готового фасада. Прокрутка назад возвращает к предыдущим этапам.</p>
+        <a class="text-link" href="#apartment">Перейти к квартире ↓</a>
+      </div>
+      <iframe src="./?exhibit=journey" title="Подлёт и стройка, которыми можно управлять прокруткой" loading="lazy"></iframe>
+    </section>
+    <section class="slide" id="apartment" aria-labelledby="apartment-title">
+      <div class="slide-copy">
+        <h2 id="apartment-title">В квартиру через окно</h2>
+        <p>Нажмите на подсвеченное окно, затем «Посмотреть внутри». Камера приблизится к фасаду и продолжит путь по комнатам.</p>
+        <a class="text-link" href="./">Открыть сайт целиком ↗</a>
+      </div>
+      <iframe src="./?exhibit=apartment" title="Интерактивный фасад с выбором окна и пролётом в квартиру" loading="lazy" allow="autoplay"></iframe>
+    </section>
+  </main>
+  <footer>
+    <p>Эти сценарии можно адаптировать к архитектуре, планировкам и визуальному стилю вашего проекта.</p>
+    <a href="#start">К началу ↑</a>
+  </footer>
+</body>
+</html>

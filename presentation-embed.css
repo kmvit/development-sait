@@ -1,0 +1,9 @@
+:root[data-exhibit] {--header-height:0px; scroll-behavior:auto}
+html[data-exhibit] body {overscroll-behavior:contain}
+[data-exhibit] :is(.site-header,.site-footer,.project-scenes > :not(#journey)) {display:none}
+[data-exhibit="journey"] #journey.scrub {--travel:280svh}
+[data-exhibit] .facade-screen .selector {display:none}
+[data-exhibit="apartment"] .journey-screen {
+  position:relative;
+  height:100svh;
+}
