@@ -9,6 +9,11 @@
   const screen = section.querySelector('.journey-screen');
   const facade = section.querySelector('.facade-screen');
   const film = section.querySelector('.journey-film');
+  const loadProgress = section.querySelector('.journey-loading progress');
+  const loadPercent = section.querySelector('.journey-loading-percent');
+  const frameStatus = section.querySelector('.journey-frame-status');
+  // Buffer through the arrival-to-construction transition before prompting to scroll.
+  const introDuration = 6;
   const clamp = value => Math.max(0, Math.min(1, value));
 
   function reveal(progress) {
@@ -39,6 +44,42 @@
   let scheduled = 0;
   let target = 0;
   let failed = false;
+  let frameStatusTimer = 0;
+
+  function showFrameStatus(waiting) {
+    if (waiting) {
+      if (!frameStatusTimer && !frameStatus.textContent) {
+        frameStatusTimer = setTimeout(() => {
+          frameStatusTimer = 0;
+          frameStatus.textContent = 'Загружаем кадр…';
+        }, 150);
+      }
+      return;
+    }
+    clearTimeout(frameStatusTimer);
+    frameStatusTimer = 0;
+    if (frameStatus.textContent) frameStatus.textContent = '';
+  }
+
+  function updateLoading(moving, filmVisible) {
+    const buffered = video.buffered;
+    const introEnd = Number.isFinite(video.duration) ? Math.min(introDuration, video.duration) : introDuration;
+    let introBuffered = 0;
+    let targetBuffered = false;
+    for (let i = 0; i < buffered.length; i++) {
+      const start = buffered.start(i);
+      const end = buffered.end(i);
+      if (start === 0) introBuffered = end;
+      if (start <= target && target < end) targetBuffered = true;
+    }
+    const percent = Math.floor(clamp(introBuffered / introEnd) * 100);
+    if (loadProgress.value !== percent) {
+      loadProgress.value = percent;
+      loadPercent.textContent = percent + '%';
+    }
+    section.classList.toggle('intro-ready', percent === 100);
+    showFrameStatus(moving && filmVisible && (!targetBuffered || video.readyState < 2));
+  }
 
   function seek() {
     if (!video.seeking && video.readyState >= 1 && Math.abs(video.currentTime - target) > .016) {
@@ -52,12 +93,14 @@
     const distance = section.offsetHeight - screen.offsetHeight;
     const offset = screen.getBoundingClientRect().top - section.getBoundingClientRect().top;
     const progress = Math.min(1, Math.max(0, offset / distance));
-    section.classList.toggle('moving', progress > .006);
+    const moving = progress > .006;
+    section.classList.toggle('moving', moving);
     if (progress < .72 && current !== 1) select(1);
     reveal(progress);
-    if (!Number.isFinite(video.duration)) return;
     // Leave the last view in place before the next section scrolls over it.
-    target = Math.min(progress / .79, 1) * (video.duration - 1 / 24);
+    target = Number.isFinite(video.duration) ? Math.min(progress / .79, 1) * (video.duration - 1 / 24) : 0;
+    updateLoading(moving, progress < .84);
+    if (!Number.isFinite(video.duration)) return;
     seek();
   }
 
@@ -68,6 +111,7 @@
   function paint() {
     if (context && video.readyState >= 2) context.drawImage(video,0,0,96,54);
     seek();
+    schedule();
   }
 
   let requested;
@@ -79,6 +123,7 @@
     section.classList.toggle('scrub',active);
     if (!active) {
       reveal(1);
+      showFrameStatus(false);
       target = 0;
       if (video.readyState >= 1) video.currentTime = 0;
       return;
@@ -108,10 +153,13 @@
   function disable() {
     failed = true;
     reveal(1);
+    showFrameStatus(false);
     section.classList.remove('scrub');
   }
 
   video.addEventListener('loadedmetadata',schedule);
+  video.addEventListener('emptied',schedule);
+  video.addEventListener('progress',schedule);
   video.addEventListener('loadeddata',paint);
   video.addEventListener('seeked',paint);
   video.addEventListener('error',disable);

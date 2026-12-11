@@ -38,10 +38,24 @@
 .journey-screen .scroll-hint {
   position:absolute; inset:auto 0 0; margin:0; padding:60px 0 4svh; text-align:center;
   font-size:15px; color:white; background:linear-gradient(transparent,#090806b8);
-  opacity:0; transition:opacity .25s; pointer-events:none;
+  opacity:0; visibility:hidden; transition:opacity .25s; pointer-events:none;
 }
-.scroll-hint span {margin-left:8px;color:#ffe0a6}
-#journey.scrub:not(.moving) .scroll-hint {opacity:1}
+#journey.scrub:not(.moving) .scroll-hint {opacity:1; visibility:visible}
+#journey:not(.intro-ready) :is(.scroll-hint-desktop,.scroll-hint-mobile),
+#journey.intro-ready .journey-loading {display:none}
+.scroll-hint-desktop {color:#ffe0a6}
+.journey-loading {
+  display:grid; gap:9px; width:min(250px,100%); margin-inline:auto;
+  color:#fff1d9; font-size:13px;
+}
+.journey-loading-label {display:flex; justify-content:space-between; gap:12px}
+.journey-loading-percent {font-variant-numeric:tabular-nums}
+.journey-loading progress {display:block; width:100%; height:4px; accent-color:#ffe0a6}
+.journey-frame-status {
+  position:absolute; inset:auto 0 24px; width:max-content; max-width:calc(100% - 32px);
+  margin-inline:auto; color:#fff1d9; font-size:13px; pointer-events:none;
+}
+.journey-frame-status:not(:empty) {padding:8px 14px; background:#141612e8; border-radius:3px}
 @media (max-aspect-ratio: 4/3), (min-aspect-ratio: 2/1) {
   .journey-screen video {object-fit:contain}
 }
@@ -67,6 +81,7 @@
     letter-spacing:-.03em;
   }
   .scroll-hint .scroll-hint-desktop {display:none}
+  .journey-loading {margin-inline:0}
   .scroll-hint .scroll-hint-mobile {
     display:inline-flex;
     align-items:center;
