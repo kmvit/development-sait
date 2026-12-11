@@ -80,10 +80,14 @@
     update();
     if (video.src) return;
     try {
-      // Static preview servers may ignore range requests. Use a seekable blob there.
-      const response = await fetch(video.dataset.src);
+      // Seek directly on hosts with range support. Local previews can use a blob.
+      const response = await fetch(video.dataset.src, {headers: {Range: 'bytes=0-0'}});
       if (!response.ok) throw new Error('Film unavailable');
-      video.src = URL.createObjectURL(await response.blob());
+      if (response.status === 206) {
+        video.src = video.dataset.src;
+      } else {
+        video.src = URL.createObjectURL(await response.blob());
+      }
       video.preload = 'auto';
       video.load();
     } catch { disable(); }
