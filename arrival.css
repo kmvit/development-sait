@@ -48,27 +48,18 @@
 .scroll-hint strong,.scroll-hint .scroll-hint-mobile {display:none}
 .scroll-hint i {font-style:normal;margin-inline-start:6px}
 @media (max-width:620px) and (orientation:portrait) {
-  .journey-film {background:#151610}
-  .journey-screen canvas {filter:blur(40px) brightness(.31);transform:scale(1.2)}
-  .journey-screen video {
-    --opening-height:min(67vw, 45%);
-    --flight-height:min(103vw, 65%);
-    inset:auto 0;
-    top:calc(10% + (40% - var(--flight-height) / 2) * var(--mobile-flight, 0));
-    height:calc(var(--opening-height) + (var(--flight-height) - var(--opening-height)) * var(--mobile-flight, 0));
-    object-fit:cover;
-  }
+  .journey-screen video {object-fit:cover}
   .journey-screen .scroll-hint {
-    top:calc(11% + min(67vw, 45%));
+    top:auto;
     bottom:0;
     display:flex;
     flex-direction:column;
     justify-content:center;
     align-items:flex-start;
     gap:clamp(14px,4svh,32px);
-    padding:12px var(--gutter) 26px;
+    padding:72px var(--gutter) 26px;
     text-align:left;
-    background:none;
+    background:linear-gradient(transparent, #090806c9);
   }
   .scroll-hint strong {
     display:block;

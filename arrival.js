@@ -5,6 +5,7 @@
   const context = backdrop.getContext('2d');
   const standaloneFacade = document.documentElement.dataset.exhibit === 'apartment';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const portrait = matchMedia('(max-width:620px) and (orientation:portrait)');
   const screen = section.querySelector('.journey-screen');
   const facade = section.querySelector('.facade-screen');
   const film = section.querySelector('.journey-film');
@@ -18,12 +19,14 @@
       video.style.transform = '';
       return;
     }
-    // Register the final 16:9 crop against the same SVG coordinates as the windows.
+    // The portrait edit ends on a 665px-wide crop of the 1280px landscape frame.
     const matrix = document.getElementById('scene').getScreenCTM();
     if (!matrix) return;
     const rect = screen.getBoundingClientRect();
     const fit = getComputedStyle(video).objectFit === 'cover' ? Math.max : Math.min;
-    const scale = fit(video.offsetWidth / 768, video.offsetHeight / 432);
+    const sceneWidth = portrait.matches ? 768 * 665 / 1280 : 768;
+    const sceneHeight = portrait.matches ? sceneWidth * 16 / 9 : 432;
+    const scale = fit(video.offsetWidth / sceneWidth, video.offsetHeight / sceneHeight);
     const t = clamp((progress - .72) / .1);
     const mix = t*t*(3-2*t);
     const zoom = 1 + (matrix.a / scale - 1) * mix;
@@ -51,7 +54,6 @@
     const progress = Math.min(1, Math.max(0, offset / distance));
     section.classList.toggle('moving', progress > .006);
     if (progress < .72 && current !== 1) select(1);
-    screen.style.setProperty('--mobile-flight', clamp(progress / .13));
     reveal(progress);
     if (!Number.isFinite(video.duration)) return;
     // Leave the last view in place before the next section scrolls over it.
@@ -68,6 +70,10 @@
     seek();
   }
 
+  let requested;
+  let pending;
+  let objectUrl;
+
   async function configure() {
     const active = !standaloneFacade && !failed && !reduced.matches && !navigator.connection?.saveData;
     section.classList.toggle('scrub',active);
@@ -78,19 +84,25 @@
       return;
     }
     update();
-    if (video.src) return;
+    const source = portrait.matches ? video.dataset.mobileSrc : video.dataset.src;
+    if (requested === source) return;
+    requested = source;
+    pending?.abort();
+    pending = new AbortController();
+    const {signal} = pending;
+    video.poster = portrait.matches ? video.dataset.mobilePoster : video.dataset.poster;
     try {
       // Seek directly on hosts with range support. Local previews can use a blob.
-      const response = await fetch(video.dataset.src, {headers: {Range: 'bytes=0-0'}});
+      const response = await fetch(source, {signal, headers: {Range: 'bytes=0-0'}});
       if (!response.ok) throw new Error('Film unavailable');
-      if (response.status === 206) {
-        video.src = video.dataset.src;
-      } else {
-        video.src = URL.createObjectURL(await response.blob());
-      }
+      const blob = response.status === 206 ? null : await response.blob();
+      if (signal.aborted) return;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = blob ? URL.createObjectURL(blob) : null;
+      video.src = objectUrl || source;
       video.preload = 'auto';
       video.load();
-    } catch { disable(); }
+    } catch { if (!signal.aborted) disable(); }
   }
 
   function disable() {
@@ -103,6 +115,7 @@
   video.addEventListener('loadeddata',paint);
   video.addEventListener('seeked',paint);
   video.addEventListener('error',disable);
+  portrait.addEventListener('change',configure);
   reduced.addEventListener('change',configure);
   addEventListener('pageshow',schedule);
   addEventListener('resize',schedule);

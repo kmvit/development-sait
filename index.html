@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ebe6db"><meta name="description" content="Демонстрация жилого комплекса. Интерактивный фасад, планировки квартир, карта территории и информация о комплексе."><title>Жилой квартал — интерактивное демо</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="catalog.css"><link rel="stylesheet" href="territory.css"><link rel="stylesheet" href="motion.css?v=2"><link rel="stylesheet" href="flight.css?v=5"><link rel="stylesheet" href="project.css?v=8"><link rel="preload" as="image" href="assets/catalog/interior-2.webp"><script defer src="catalog.js?v=3"></script><script defer src="territory-data.js?v=3"></script><script defer src="motion.js?v=3"></script><script defer src="territory.js?v=3"></script><script defer src="flight.js?v=11"></script><script defer src="app.js?v=10"></script><link rel="stylesheet" href="arrival.css?v=12"><script defer src="arrival.js?v=15"></script><link rel="stylesheet" href="presentation-embed.css?v=1">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ebe6db"><meta name="description" content="Демонстрация жилого комплекса. Интерактивный фасад, планировки квартир, карта территории и информация о комплексе."><title>Жилой квартал — интерактивное демо</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="catalog.css"><link rel="stylesheet" href="territory.css"><link rel="stylesheet" href="motion.css?v=2"><link rel="stylesheet" href="flight.css?v=5"><link rel="stylesheet" href="project.css?v=8"><link rel="preload" as="image" href="assets/catalog/interior-2.webp"><script defer src="catalog.js?v=3"></script><script defer src="territory-data.js?v=3"></script><script defer src="motion.js?v=3"></script><script defer src="territory.js?v=3"></script><script defer src="flight.js?v=11"></script><script defer src="app.js?v=10"></script><link rel="stylesheet" href="arrival.css?v=13"><script defer src="arrival.js?v=16"></script><link rel="stylesheet" href="presentation-embed.css?v=1">
 <script>
   const exhibit = new URLSearchParams(location.search).get('exhibit');
   if (exhibit === 'journey' || exhibit === 'apartment') {
@@ -36,8 +36,8 @@
 </div>
     <div class="journey-film">
     <canvas width="96" height="54" aria-hidden="true"></canvas>
-    <video muted playsinline preload="none" poster="assets/hero/journey-02.jpg"
-      data-src="assets/hero/build-02.mp4" aria-label="Подлёт к дому и строительство"></video>
+    <video muted playsinline preload="none" data-poster="assets/hero/journey-02.jpg" data-mobile-poster="assets/hero/journey-02-mobile.jpg"
+      data-src="assets/hero/build-02.mp4" data-mobile-src="assets/hero/build-02-mobile.mp4" aria-label="Подлёт к дому и строительство"></video>
     </div>
     <h1>Жилой квартал</h1>
     <p class="scroll-hint"><strong>От первого кадра<br>до готового дома</strong><span class="scroll-hint-mobile">Листайте, чтобы начать <i aria-hidden="true">↓</i></span><span class="scroll-hint-desktop">Прокрутите вниз <i aria-hidden="true">↓</i></span></p>
