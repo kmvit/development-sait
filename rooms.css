@@ -1,0 +1,67 @@
+#tour .explore, .flight-touch, #tour .panorama, .doors {
+  position:absolute; inset:0;
+}
+.explore [hidden], .looking :is(.doors,.playback,.tour-route,.flight-touch) { display:none }
+.flight-touch { touch-action:none; cursor:ns-resize }
+.doors { pointer-events:none }
+.door {
+  pointer-events:auto; position:absolute; transform:translate(-50%,-50%);
+  display:grid; place-items:center; width:52px; height:72px; padding:0;
+}
+.door span, .play-toggle, .pano-door {
+  display:grid; place-items:center; width:42px; height:42px;
+  color:#fff9ed; border:1px solid #fff9edb3; border-radius:50%;
+  font:400 24px/1 var(--body-type); background:#192c28d9;
+  box-shadow:0 0 0 5px #fff3, 0 3px 14px #201d1833;
+}
+.door b {
+  position:absolute; top:calc(50% + 28px); padding:4px 10px;
+  background:#10231fee; border-radius:20px; font-size:13px; font-weight:400;
+}
+.door:hover span,.pano-door:hover,.play-toggle:hover {background:#ffe0a6;color:#122821}
+.explore-tools {
+  position:absolute; bottom:0; left:0; right:0; display:grid;
+  justify-items:center; gap:10px; padding:64px 10px max(18px,env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#0b1714ce 48%,#071510eb);
+  pointer-events:none;
+}
+.explore-tools > * {pointer-events:auto}
+.playback {display:flex; align-items:center; gap:18px; width:min(440px,88vw)}
+.play-toggle {font-size:15px; flex:none; box-shadow:none}
+.playback input {width:100%; min-width:0; height:36px; accent-color:#ffe0a6; cursor:ew-resize}
+.room-list {display:flex; align-items:center; justify-content:center; gap:4px}
+.room-list button,.resume-flight {
+  font:500 15px/1.2 var(--body-type); padding:11px 15px;
+  color:#fff; border:1px solid transparent; border-radius:24px;
+}
+.room-list button:not(.here):hover,.resume-flight {border-color:#fff8;background:#10231f99}
+.room-list .here {background:#f8e4bd; color:#17221e}
+.explore-help {font-size:13px; color:#f7ecda; text-align:center}
+#tour .panorama {background:#16211e;overflow:auto}
+#tour .panorama > img {height:100%;max-width:none;display:block}
+#tour .pano-door {cursor:pointer; padding:0; position:absolute}
+#tour .pano-door button {font:inherit;width:100%;height:100%;color:inherit}
+#tour .tour-route {bottom:28px}
+#tour .tour-exit,#tour .tour-skip,#tour .route-toggle {background:#13251fe0}
+@media(max-width:900px) {
+  #tour .tour-route {bottom:170px}
+  .room-list {gap:0}
+  .room-list button {font-size:clamp(11px,3.35vw,15px);padding:11px 2vw}
+  .explore-help {font-size:12px}
+  #tour .tour-exit,#tour .tour-skip,#tour .route-toggle {font-size:13px;padding:10px 12px}
+}
+@media(max-height:500px) {
+  .explore-tools {gap:2px; padding:20px 6px 6px}
+  .explore-help {display:none}
+  #tour .tour-route {bottom:102px}
+  .play-toggle {width:34px;height:34px}
+  .door b {display:none}
+}
+#tour :focus-visible {outline:2px solid #ffe0a6;outline-offset:3px}
+#tour .pano-door button {border-radius:50%}
+.door.edge b {display:none}
+#tour .pano-door button::after {
+  content:attr(data-label); position:absolute; top:calc(100% + 6px);
+  left:50%; transform:translateX(-50%); border-radius:20px;
+  padding:4px 10px; background:#10231fee; color:white; font:13px var(--body-type);
+}

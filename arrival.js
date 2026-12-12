@@ -12,8 +12,8 @@
   const loadProgress = section.querySelector('.journey-loading progress');
   const loadPercent = section.querySelector('.journey-loading-percent');
   const frameStatus = section.querySelector('.journey-frame-status');
-  // Buffer through the arrival-to-construction transition before prompting to scroll.
-  const introDuration = 6;
+  // Show readiness once the first seconds over the lake are buffered.
+  const introDuration = 3;
   const clamp = value => Math.max(0, Math.min(1, value));
 
   function reveal(progress) {
@@ -99,6 +99,7 @@
     reveal(progress);
     // Leave the last view in place before the next section scrolls over it.
     target = Number.isFinite(video.duration) ? Math.min(progress / .79, 1) * (video.duration - 1 / 24) : 0;
+    film.style.setProperty('--played', clamp(progress / .79));
     updateLoading(moving, progress < .84);
     if (!Number.isFinite(video.duration)) return;
     seek();
@@ -135,7 +136,7 @@
     pending?.abort();
     pending = new AbortController();
     const {signal} = pending;
-    video.poster = portrait.matches ? video.dataset.mobilePoster : video.dataset.poster;
+    video.poster = video.dataset.poster;
     try {
       // Seek directly on hosts with range support. Local previews can use a blob.
       const response = await fetch(source, {signal, headers: {Range: 'bytes=0-0'}});

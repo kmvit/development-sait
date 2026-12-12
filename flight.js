@@ -5,9 +5,9 @@ const apartmentTour = (() => {
   const result = dialog.querySelector('.tour-result');
   const status = dialog.querySelector('.tour-status');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const filmAsset = (layout, extension) => 'assets/tour/'+layout.slug+'.'+extension+'?v=2';
+  const filmAsset = (layout, extension) => 'assets/tour/'+layout.slug+'.'+extension+'?v=3';
   const filmSlug = 'q1-42-42';
-  const interiorCue = 2.93; // Interior clip offset in the recorded route.
+  const interiorCue = 71 / 24; // Interior clip offset in the recorded route.
   // First frame of the Blender window clip, projected onto the 768 × 512 facade.
   const windowFrame = {x: 254.63736, y: 176.48018, width: 259.17156, height: 127.74619};
   const example = dialog.querySelector('.tour-example');
@@ -15,7 +15,8 @@ const apartmentTour = (() => {
   const routeMap = dialog.querySelector('#route-map');
   const toggleRoute = dialog.querySelector('.route-toggle');
   let selection, film, hit, level, tourFloor, windowPlans = [], request = 0, frame = 0, mediaLoad, routePoints = [];
-  let matchedWindow = false;
+  let matchedWindow = false, clipUrl;
+  const rooms = createRoomTour(dialog, video, moveMarker);
 
   function showRoute(show) {
     routeMap.hidden = !show;
@@ -107,7 +108,7 @@ const apartmentTour = (() => {
       ''+selection.queue+' очередь · квартира № '+number+' · '+tourFloor+' этаж.' :
       'Для этого этажа в демо нет номера квартиры.');
     loadRoute(selection);
-    video.src = filmAsset(film, matchedWindow ? 'window.mp4' : 'interior.mp4');
+
     if (reduced.matches) {
       finish();
       dialog.querySelector('.tour-replay').textContent = 'Запустить пролёт';
@@ -118,6 +119,7 @@ const apartmentTour = (() => {
     return house()+' · Этаж '+level+' · Окно '+(Number(hit.dataset.bay)+1);
   }
   function stop() {
+    rooms.stop();
     request++;
     cancelAnimationFrame(frame);
     mediaLoad?.abort();
@@ -165,7 +167,7 @@ const apartmentTour = (() => {
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       video.style.opacity = '1';
-      startFilm(token);
+      rooms.start(matchedWindow ? 0 : 71);
       return;
     }
 
@@ -272,7 +274,7 @@ const apartmentTour = (() => {
         canvas.hidden = true;
         canvas.style.removeProperty('opacity');
         video.removeAttribute('style');
-        if (matchedWindow) startFilm(token);
+        rooms.start(matchedWindow ? 0 : 71);
         return;
       }
       frame = requestAnimationFrame(paint);
@@ -314,6 +316,14 @@ const apartmentTour = (() => {
     try {
       const decode = image.decode();
       const prepareFilm = async () => {
+        // Local servers without byte ranges otherwise seek back to frame zero.
+        if (!clipUrl) {
+          const response = await fetch(filmAsset(film, matchedWindow ? 'window.mp4' : 'interior.mp4'), {signal});
+          if (!response.ok) throw new Error('Film unavailable');
+          const blob = await response.blob();
+          if (signal.aborted) return;
+          video.src = clipUrl = URL.createObjectURL(blob);
+        }
         if (video.readyState < HTMLMediaElement.HAVE_METADATA) await waitForMedia('loadedmetadata', signal);
         if (signal.aborted) return;
         if (video.currentTime > .025) {
@@ -332,7 +342,7 @@ const apartmentTour = (() => {
     }
   }
 
-  video.onended = () => finish();
+
   video.onerror = () => {if (dialog.open) finish('Видео недоступно. Открыта схема квартиры.');};
   dialog.querySelector('.tour-exit').onclick = () => dialog.close();
   dialog.querySelector('.tour-skip').onclick = () => finish();
@@ -354,6 +364,10 @@ const apartmentTour = (() => {
   dialog.onclose = () => {
     releaseFacade();
     stop();
+    video.removeAttribute('src');
+    video.load();
+    if (clipUrl) URL.revokeObjectURL(clipUrl);
+    clipUrl = null;
     video.style.clipPath = '';
     if (!panel.open) hit?.focus({preventScroll:true});
   };

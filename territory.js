@@ -74,7 +74,7 @@
     content.push(node('h3', item.title), node('p', item.description));
     if (item.locationNote || !located(item)) content.push(node('p', item.locationNote || 'Для этого объекта нет отметки на схеме.', 'position-note'));
     if (Number.isInteger(item.facade)) {
-      const facade = node('a', 'Открыть демофасад', 'map-facade-link');
+      const facade = node('a', 'Выбрать окно ↗', 'map-facade-link');
       facade.href = '#facades';
       facade.dataset.facade = item.facade;
       content.push(facade);

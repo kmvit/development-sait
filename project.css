@@ -124,7 +124,7 @@ h1, h2, h3, .selectorTitle strong { font-family: var(--display-type); font-weigh
 }
 .scene-content { width: 100%; max-width: 1480px; margin-inline: auto; }
 .territory {
-  --scene-image: url('assets/territory/overview.webp');
+  --scene-image: url('assets/demo/plan.webp');
   --scene-overlay: linear-gradient(145deg, #191713f7, #1c1814e8 55%, #372b22dc);
   padding-block: clamp(30px, 5svh, 70px);
 }
@@ -161,18 +161,18 @@ h1, h2, h3, .selectorTitle strong { font-family: var(--display-type); font-weigh
 .project-link:hover { color: #fff8e9; }
 
 .project-about {
-  --scene-image: url('assets/aerial.webp');
+  --scene-image: url('assets/demo/architecture.webp');
   --scene-overlay: linear-gradient(90deg, #171410fa 0%, #171410eb 24%, #1714108f 51%, #17141012 78%);
   --scene-position: 60% center;
 }
 .project-location {
-  --scene-image: url('assets/lake.webp');
+  --scene-image: url('assets/demo/shore.webp');
   --scene-overlay: linear-gradient(270deg, #141912f7 0%, #141912e6 28%, #14191284 54%, #1419120a 84%);
   --scene-position: 40% center;
 }
 .project-location .project-copy { margin-left: auto; }
 .project-gallery {
-  --scene-image: url('assets/catalog/interior-2.webp');
+  --scene-image: url('assets/demo/interior-2.webp');
   --scene-overlay: linear-gradient(0deg, #18130ff5 0%, #18130f88 48%, #18130f25 100%);
   --scene-position: 50% 54%;
   align-items: end;
@@ -210,7 +210,7 @@ h1, h2, h3, .selectorTitle strong { font-family: var(--display-type); font-weigh
 .purchase-options .project-link { margin-top: auto; font-size: .9rem; }
 
 .project-updates {
-  --scene-image: url('assets/territory/garden.webp');
+  --scene-image: url('assets/demo/lawn.webp');
   --scene-overlay: linear-gradient(90deg, #f0ebe1 5%, #f0ebe1eb 36%, #f0ebe167 84%), linear-gradient(0deg, #f0ebe1 0%, #f0ebe100);
   --scene-position: 65% center;
   color: var(--ink);
@@ -225,7 +225,7 @@ h1, h2, h3, .selectorTitle strong { font-family: var(--display-type); font-weigh
 .project-updates .project-link:hover { color: var(--ink); }
 
 .project-scenarios {
-  --scene-image: url('assets/territory/court.webp');
+  --scene-image: url('assets/demo/circle.webp');
   --scene-overlay: linear-gradient(0deg, #161813f2, #16181341 85%);
   --scene-position: 55% center;
   align-items: end;

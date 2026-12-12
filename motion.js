@@ -70,14 +70,14 @@ const siteMotion = (() => {
     window.scrollBy({top: trackTop - headerHeight + offset, behavior: 'instant'});
   });
   reduced.addEventListener('change', () => {
-    document.getAnimations().filter(animation => animation.id === 'volna-motion').forEach(animation => animation.cancel());
+    document.getAnimations().filter(animation => animation.id === 'scene-motion').forEach(animation => animation.cancel());
     requestPaint();
   });
   function play(target, frames, duration = 380) {
     if (!target || reduced.matches) return null;
-    target.getAnimations().filter(animation => animation.id === 'volna-motion').forEach(animation => animation.cancel());
+    target.getAnimations().filter(animation => animation.id === 'scene-motion').forEach(animation => animation.cancel());
     const animation = target.animate(frames, {duration, easing:'cubic-bezier(.2,.72,.22,1)'});
-    animation.id = 'volna-motion';
+    animation.id = 'scene-motion';
     return animation;
   }
   function reveal(target) {

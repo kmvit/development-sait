@@ -36,28 +36,9 @@ const buildings = [
   }
 ];
 // The same demo layouts are used for a column at every residential level.
-const demoStacks = [
-  {queue: 1, defaultBay: 5, columns: [
-    ['42-79', '45-12'], ['44-18'], ['47-02', '50-15'], ['49-21'], ['49-75', '50-67'],
-    ['42-42'], ['44-24'], ['49-78'], ['49-54'], ['93-24', '94-2'], ['93-47', '94-57']
-  ]},
-  {queue: 2, defaultBay: 3, columns: [
-    ['35-76', '44-13'], ['46-49', '52-56'], ['51-53', '47-36'], ['40-37', '53-92'],
-    ['48-5', '49-49'], ['43-26', '53-06'], ['43-76', '48-96', '52-14']
-  ]},
-  {queue: 2, defaultBay: 2, columns: [
-    ['35-06', '57-61'], ['56-61', '67-72'], ['66-46', '70-25'],
-    ['43-19', '62-65', '63-73'], ['48-09', '51-37', '68-55']
-  ]},
-  {queue: 1, defaultBay: 6, columns: [
-    ['47-02'], ['44-18'], ['49-75'], ['49-78'], ['42-79','45-12'],
-    ['44-24'], ['42-42'], ['49-21','50-15'], ['49-54','50-67'], ['93-24','93-47']
-  ]},
-  {queue: 2, defaultBay: 2, columns: [
-    ['35-06','35-76'], ['46-49'], ['40-37'], ['43-19','43-26'], ['48-5','48-09'],
-    ['51-37','51-53'], ['52-14','52-56'], ['53-06','53-92'], ['56-61','57-61'], ['66-46','68-55']
-  ]}
-];
+const demoStacks = [5,3,2,6,2].map((defaultBay,index) => ({
+  defaultBay, queue:index===0 || index===3 ? 1 : 2
+}));
 const layoutBySlug = new Map(layouts.map(layout => [layout.slug, layout]));
 function openingsFor(building, level) {
   const [top, bottom] = building.rows[level - 1];
@@ -76,7 +57,7 @@ function openingsFor(building, level) {
   return [...front, ...wing].sort((a,b) => a.left - b.left);
 }
 function demoLayouts(facade, level, bay) {
-  const {queue, columns} = demoStacks[facade];
+  const {queue, defaultBay} = demoStacks[facade];
   if (level === 1) {
     const building = buildings[facade];
     const opening = openingsFor(building,level)[bay];
@@ -84,7 +65,9 @@ function demoLayouts(facade, level, bay) {
     const distances = openingsFor(building,2).map(({left,right}) => Math.abs((left + right) / 2 - center));
     bay = distances.indexOf(Math.min(...distances));
   }
-  return columns[bay].map(area => layoutBySlug.get('q'+queue+'-'+area));
+  const available = layouts.filter(layout => layout.queue === queue);
+  const i = Math.abs(bay-defaultBay) % available.length;
+  return i === 1 ? available.slice(1) : [available[i]];
 }
 let current=1, floor=1, start=null, suppressUntil=0;
 const scene=$('scene'),panel=$('panel'),content=$('panelContent');
@@ -164,15 +147,15 @@ function select(index){
 }
 function openPanel(html){content.innerHTML=html;if(!panel.open)panel.showModal();siteMotion.reveal(content);panel.scrollTop=0;panel.querySelector('.close').focus()}
 const catalogFloors = [...new Set(layouts.flatMap(layout => layout.floors))].sort((a, b) => b - a);
-const gallery = ['Детская комната', 'Рабочий кабинет', 'Кухня-гостиная', 'Гостиная с камином'];
+const gallery = ['Спальня', 'Прихожая', 'Кухня', 'Ванная'];
 let queueFilter = 0;
 const areaFormat = new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2});
-const planImage = layout => 'assets/catalog/' + layout.slug + '.webp';
+const planImage = layout => 'assets/demo/' + layout.plan + '.svg';
 
 function showFloors() {
   const buttons = catalogFloors.map(number =>
     '<button data-floor="' + number + '">' + number + ' этаж</button>').join('');
-  openPanel('<h2>Этажи комплекса</h2><p class="note">В демо представлены планировки двух домов.</p><div class="floorList">' + buttons + '</div>');
+  openPanel('<h2>Этажи комплекса</h2><p class="note">В каталоге представлены две очереди квартала.</p><div class="floorList">' + buttons + '</div>');
 }
 
 function layoutButton(layout, fromWindow = false) {
@@ -190,9 +173,9 @@ function showUnits(value, queue = 0) {
   const onFloor = layouts.filter(layout => layout.floors.includes(floor));
   queueFilter = queue;
   const visible = onFloor.filter(layout => !queue || queue === layout.queue);
-  const filters = onFloor.length ? '<div class="catalogFilters" aria-label="Дом по очереди строительства">' +
+  const filters = onFloor.length ? '<div class="catalogFilters" aria-label="Очередь строительства">' +
     [0, 1, 2].map(q => '<button aria-pressed="' + (q === queue) + '" data-queue="' +
-      q + '">' + (q ? 'Дом ' + q + '-й очереди' : 'Оба дома') + '</button>').join('') + '</div>' : '';
+      q + '">' + (q ? 'Очередь ' + q : 'Все очереди') + '</button>').join('') + '</div>' : '';
   let list;
   if (visible.length) {
     list = '<div class="units">' + visible.map(layout => layoutButton(layout)).join('') + '</div>';
@@ -229,7 +212,7 @@ function showDesign(slug, fromWindow = false) {
   openPanel(back+'<h2>'+layout.title+'</h2><p class="note">'+note+'</p>'+units+launch+
     '<a class="planFull" href="' + planImage(layout) + '" target="_blank" rel="noopener" aria-label="Открыть планировку в полном размере"><img src="' + planImage(layout) + '" alt="План квартиры ' + layout.title + '"><span>Увеличить схему ↗</span></a>' +
     '<section class="designGallery"><h3>Варианты интерьера</h3><p class="note">Иллюстрации для демонстрационного проекта.</p>' +
-    '<figure><img id="roomImage" class="interior" src="assets/catalog/interior-2.webp" alt="Кухня-гостиная"><figcaption id="roomCaption">Кухня-гостиная</figcaption></figure>' +
+    '<figure><img id="roomImage" class="interior" src="assets/demo/interior-2.webp" alt="Кухня"><figcaption id="roomCaption">Кухня</figcaption></figure>' +
     '<div class="roomChoices" aria-label="Выбрать интерьер">' + [2,3,0,1].map(i =>
       '<button data-room="' + i + '" aria-pressed="' + (i === 2) + '">' + gallery[i] + '</button>').join('') +
     '</div></section>');
@@ -237,7 +220,7 @@ function showDesign(slug, fromWindow = false) {
 
 function changeRoom(index) {
   const image = $('roomImage');
-  image.src = 'assets/catalog/interior-' + index + '.webp';
+  image.src = 'assets/demo/interior-' + index + '.webp';
   image.alt = gallery[index];
   image.decode().then(() => { if (image.isConnected && image.alt === gallery[index]) siteMotion.reveal(image); }).catch(()=>{});
   $('roomCaption').textContent = gallery[index];
@@ -327,3 +310,14 @@ stage.onpointercancel=()=>start=null;
 stage.onpointerup=e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){suppressUntil=Date.now()+350;select(current+(dx<0?1:-1))}};
 new ResizeObserver(fitScene).observe(stage);
 select(document.documentElement.dataset.exhibit === 'apartment' ? 0 : 1);
+
+// Direct link to the furnished apartment used in the presentation.
+if (document.documentElement.dataset.exhibit === 'apartment' &&
+    new URLSearchParams(location.search).get('tour') === 'q1-42-42') {
+  requestAnimationFrame(() => {
+    const opening = scene.querySelector('[data-floor="5"] .hit[data-bay="5"]');
+    if (!opening) return;
+    apartmentTour.choose(opening);
+    apartmentTour.openFlight('q1-42-42');
+  });
+}
