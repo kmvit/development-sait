@@ -40,6 +40,10 @@
   const located = item => Number.isFinite(item.x) && Number.isFinite(item.y);
   const available = () => items.filter(item => category === 'Все' || item.category === category);
   const base = element('map-base');
+  base.loading = 'lazy';
+  base.width = width;
+  base.height = height;
+  base.style.height = 'auto';
   base.src = image;
   base.alt = imageAlt || 'Жилой квартал с высоты';
   viewport.style.setProperty('--map-ratio', width + '/' + height);
@@ -66,6 +70,7 @@
     if (item.image) {
       const figure = document.createElement('figure');
       const img = document.createElement('img');
+      img.loading = 'lazy';
       img.src = item.image;
       img.alt = item.imageAlt || item.title;
       figure.append(img);

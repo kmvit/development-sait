@@ -88,3 +88,24 @@
   .journey-screen .scroll-hint {padding-bottom:4svh; gap:6px}
   .scroll-hint strong {font-size:9svh}
 }
+/* Let the film extend beyond the viewport so the final zoom reveals
+   the whole facade, including the windows at either edge. */
+@media (max-width:620px) and (orientation:portrait) {
+  .journey-screen video {
+    width:calc(var(--scene-height) * 700 / 720);
+    left:calc(50% - var(--scene-height) * 350 / 720);
+    right:auto;
+  }
+}
+.house-caption {display:none}
+@media (max-width:620px) and (max-aspect-ratio:3/5) and (min-height:670px) {
+  .house-caption {
+    display:grid; gap:5px; text-align:center; position:absolute; inset:0 0 auto;
+    height:calc(50% - 49vw); align-content:center; pointer-events:none;
+    color:var(--ivory); font:14px var(--body-type);
+  }
+  .house-caption strong {font:500 34px/1 var(--display-type)}
+  .facade-screen .floorAction {bottom:calc(25% - 24vw - 24px)}
+}
+.facade-screen .selector {background:#123a32}
+.facade-screen .tab.active {background:#fff1;border-color:#e4ca94}

@@ -24,19 +24,19 @@
       video.style.transform = '';
       return;
     }
-    // The portrait edit ends on a 665px-wide crop of the 1280px landscape frame.
+    // The portrait edit ends on a 700px-wide crop of the 1280px landscape frame.
     const matrix = document.getElementById('scene').getScreenCTM();
     if (!matrix) return;
     const rect = screen.getBoundingClientRect();
     const fit = getComputedStyle(video).objectFit === 'cover' ? Math.max : Math.min;
-    const sceneWidth = portrait.matches ? 768 * 665 / 1280 : 768;
-    const sceneHeight = portrait.matches ? sceneWidth * 16 / 9 : 432;
+    const sceneWidth = portrait.matches ? 768 * 700 / 1280 : 768;
+    const sceneHeight = 432;
     const scale = fit(video.offsetWidth / sceneWidth, video.offsetHeight / sceneHeight);
-    const t = clamp((progress - .72) / .1);
+    const t = clamp((progress - .72) / .07);
     const mix = t*t*(3-2*t);
     const zoom = 1 + (matrix.a / scale - 1) * mix;
     const x = (matrix.e + 384 * matrix.a - rect.left - video.offsetLeft - video.offsetWidth / 2) * mix;
-    const y = (matrix.f + 232 * matrix.d - rect.top - video.offsetTop - video.offsetHeight / 2) * mix;
+    const y = (matrix.f + 216 * matrix.d - rect.top - video.offsetTop - video.offsetHeight / 2) * mix;
     video.style.transformOrigin = 'center';
     video.style.transform = `translate(${x}px,${y}px) scale(${zoom})`;
   }
@@ -95,7 +95,7 @@
     const progress = Math.min(1, Math.max(0, offset / distance));
     const moving = progress > .006;
     section.classList.toggle('moving', moving);
-    if (progress < .72 && current !== 1) select(1);
+    if (progress < .72 && current !== 0) select(0);
     reveal(progress);
     // Leave the last view in place before the next section scrolls over it.
     target = Number.isFinite(video.duration) ? Math.min(progress / .79, 1) * (video.duration - 1 / 24) : 0;

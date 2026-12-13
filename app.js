@@ -1,60 +1,24 @@
 'use strict';
 const $ = id => document.getElementById(id);
-// Window openings measured in the 768 × 512 display coordinate system.
-// The angled wings use quadrilaterals because their frames are seen in perspective.
-function wingColumn(x, first, step, glass, ground) {
-  return {x, first, step, glass, ground};
-}
-const buildings = [
-  { bays:[[156,185],[200,228],[243,270],[286,312],[329,355],[371,398],[414,440],[457,483],[499,526],[542,568],[584,611]],
-    rows:[[367,404],[327,354],[294,320],[260,285],[226,251],[193,217],[159,184],[126,150],[93,117]], lobby:[[156,185],[200,228],[243,270],[286,312],[344,423],[457,483],[499,526],[542,568],[584,611]] },
-  { bays:[[218,250],[272,288],[309,325],[346,423],[444,459],[481,496],[518,548]],
-    rows:[[366,404],[318,347],[284,311],[249,275],[215,241],[180,207],[145,171],[110,136],[73,99]], lobby:[[220,246],[268,325],[346,422],[444,499],[520,543]] },
-  { bays:[[233,269],[311,340],[353,414],[429,456],[499,533]],
-    rows:[[390,431],[346,375],[311,338],[274,301],[237,264],[200,227],[163,190],[126,153],[85,115]], lobby:[[233,269],[311,340],[353,414],[429,456],[499,533]] },
-  {
-    bays:[[214,259],[278,323],[343,388],[407,451],[473,515],[537,578]],
-    rows:[[354,400],[311,338],[274,300],[238,263],[201,226],[165,190],[129,153],[93,117]],
-    lobby:[[214,259],[278,323],[343,451],[473,515],[537,578]],
-    wing:[
-      wingColumn([111,126],[194,188],[22.8,23.5],[16,17],[363,359,382,392]),
-      wingColumn([135,151],[183,177],[24,25],[17,19],[359,357,399,393]),
-      wingColumn([164,175],[166,158],[26,27],[20,22],[356,355,399,402]),
-      wingColumn([180,186],[156,150],[27,28],[20,22],[355,354,404,405])
-    ]
-  },
-  {
-    bays:[[198,236],[256,294],[314,352],[372,410],[431,469],[490,529]],
-    rows:[[352,405],[310,336],[276,299],[242,265],[209,232],[175,198],[140,164],[105,130]],
-    lobby:[[198,236],[256,293],[334,402],[432,469],[491,529]],
-    wing:[
-      wingColumn([578,585],[146,151],[28,27.5],[22,21],[357,358,397,398]),
-      wingColumn([596,602],[164,169],[26,25],[20,19],[359,360,402,402]),
-      wingColumn([609,614],[178,182],[24,23.8],[19,18],[361,361,403,404]),
-      wingColumn([621,625],[188,192],[23,22],[17,16],[362,363,405,405])
-    ]
-  }
-];
-// The same demo layouts are used for a column at every residential level.
-const demoStacks = [5,3,2,6,2].map((defaultBay,index) => ({
-  defaultBay, queue:index===0 || index===3 ? 1 : 2
+// Opening coordinates on the 768 × 432 facade. Balcony glazing is split
+// into two bays. Lobby doors are excluded on the ground floor.
+const buildings = territoryData.items.filter(item => Number.isInteger(item.facade)).map(({facade,title}) => {
+  const centre = facade === 0;
+  const bays = centre
+    ? [[201,245],[249,304],[323,349],[367,401],[420,446],[465,519],[523,567]]
+    : [[202,249],[253,307],[326,352],[371,406],[425,451],[469,524],[528,573]];
+  const rows = centre
+    ? [[343,374],[300,331],[260,290],[220,251],[180,210],[140,170],[100,130],[60,89]]
+    : [[340,372],[298,328],[258,288],[219,248],[179,209],[139,169],[99,128],[59,88]];
+  return {title,bays,rows,lobby:[bays[0],bays[1],bays[5],bays[6]]};
+});
+const demoStacks = buildings.map((_,index) => ({
+  defaultBay:3, queue:index===0 || index===3 ? 1 : 2
 }));
 const layoutBySlug = new Map(layouts.map(layout => [layout.slug, layout]));
 function openingsFor(building, level) {
-  const [top, bottom] = building.rows[level - 1];
-  const front = (level === 1 ? building.lobby : building.bays)
-    .map(([left, right]) => ({left, right, top, bottom}));
-  if (!building.wing) return front;
-
-  const row = building.rows.length - level;
-  const wing = building.wing.map(({x:[left, right], first, step, glass, ground}) => {
-    const [topLeft, topRight] = first.map((y,i) => y + step[i] * row);
-    const [tl,tr,bl,br] = level === 1 ? ground :
-      [topLeft, topRight, topLeft + glass[0], topRight + glass[1]];
-    return {left, right, top:Math.min(tl,tr), bottom:Math.max(bl,br),
-      points:[left,tl,right,tr,right,br,left,bl].join(' ')};
-  });
-  return [...front, ...wing].sort((a,b) => a.left - b.left);
+  const [top,bottom] = building.rows[level-1];
+  return (level === 1 ? building.lobby : building.bays).map(([left,right])=>({left,right,top,bottom}));
 }
 function demoLayouts(facade, level, bay) {
   const {queue, defaultBay} = demoStacks[facade];
@@ -69,12 +33,12 @@ function demoLayouts(facade, level, bay) {
   const i = Math.abs(bay-defaultBay) % available.length;
   return i === 1 ? available.slice(1) : [available[i]];
 }
-let current=1, floor=1, start=null, suppressUntil=0;
+let current=0, floor=1, start=null, suppressUntil=0;
 const scene=$('scene'),panel=$('panel'),content=$('panelContent');
 const pad=n=>String(n).padStart(2,'0');
-const house=()=>'Фасад '+pad(current+1);
+const house=()=>buildings[current].title;
 let litFloor = 0;
-const asset = i => 'assets/facade-' + i + '.webp';
+const asset = i => 'assets/garden/house-' + i + '.webp';
 function lightFloor(value) {
   const old = scene.querySelector('.illuminated');
   if (old) old.classList.remove('illuminated');
@@ -97,12 +61,9 @@ function fitScene() {
   const openings = openingsFor(b,2);
   const left = openings[0].left;
   const right = openings.at(-1).right;
-  const width = Math.max(right - left + 98, Math.min(768, 512 * ratio));
-  // Fit the central construction sequence without cutting off roof or lobby.
-  const height = Math.min(512, Math.max(current === 0 ? 402 : 455, width / ratio));
-  const centerY = current === 0 ? 240 : 248;
-  const center = b.wing ? Math.max(width / 2, Math.min(768 - width / 2, (left + right) / 2)) : 384;
-  scene.setAttribute('viewBox', [center-width/2, centerY-height/2, width, height].join(' '));
+  const width = Math.max(right - left + 98, Math.min(768, 432 * ratio));
+  const height = Math.min(432, Math.max(405, width / ratio));
+  scene.setAttribute('viewBox', [384-width/2,216-height/2,width,height].join(' '));
 }
 let activeBay = 0;
 function windowLight(x1,x2,y1,y2,index) {
@@ -116,14 +77,13 @@ function windowLight(x1,x2,y1,y2,index) {
 }
 function renderScene(){
   const b = buildings[current];
-  scene.innerHTML = '<defs><linearGradient id="lamplight" x2="0.25" y2="1"><stop stop-color="#fff2b1"/><stop offset=".36" stop-color="#ffc771"/><stop offset="1" stop-color="#ff9e44" stop-opacity=".64"/></linearGradient></defs><image href="'+asset(current)+'" width="768" height="512"/>' +
+  scene.innerHTML = '<defs><linearGradient id="lamplight" x2="0.25" y2="1"><stop stop-color="#fff2b1"/><stop offset=".36" stop-color="#ffc771"/><stop offset="1" stop-color="#ff9e44" stop-opacity=".64"/></linearGradient></defs><image href="'+asset(current)+'" width="768" height="432" preserveAspectRatio="none"/>' +
     b.rows.map((_,index)=>{
       const level = index + 1;
-      return '<g class="storey" data-floor="'+level+'">'+openingsFor(b,level).map(({left,right,top,bottom,points},j)=>{
+      return '<g class="storey" data-floor="'+level+'">'+openingsFor(b,level).map(({left,right,top,bottom},j)=>{
         const label = 'Этаж '+level+', окно '+(j+1);
-        const shape = points ? 'polygon points="'+points+'"' :
-          'rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'"';
-        const light = points ? '' : windowLight(left,right,top,bottom,j);
+        const shape = 'rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'"';
+        const light = windowLight(left,right,top,bottom,j);
         return '<g>'+light+'<'+shape+' class="hit" data-bay="'+j+'" role="button" tabindex="-1" aria-label="'+label+'"/></g>';
       }).join('')+'</g>';
     }).join('') + '<g class="floor-marker" aria-hidden="true"><path d="M0 0h15"/><circle cx="28" r="10"/><text x="28" y="3.6" text-anchor="middle"></text></g>';
@@ -138,7 +98,8 @@ function select(index){
  current=(index+buildings.length)%buildings.length;
  $('stage').style.setProperty('--facade-image', 'url('+asset(current)+')');
  $('num').textContent=pad(current+1);$('facadeTotal').textContent='/ '+pad(buildings.length);$('house').textContent=house();
- $('tabs').innerHTML=buildings.map((b,i)=>'<button data-house="'+i+'" aria-pressed="'+(i===current)+'" class="tab '+(i===current?'active':'')+'" aria-label="Фасад '+pad(i+1)+'"><span class="thumb" style="background-image:url('+asset(i)+')"></span><span><span class="tab-label">Фасад </span>'+pad(i+1)+'</span></button>').join('');
+ $('active-house').textContent=house();
+ $('tabs').innerHTML=buildings.map((b,i)=>'<button data-house="'+i+'" aria-pressed="'+(i===current)+'" class="tab '+(i===current?'active':'')+'" aria-label="'+b.title+'"><span class="thumb" style="background-image:url(assets/garden/thumb-'+i+'.webp)"></span><span><span class="tab-label">Фасад </span>'+pad(i+1)+'</span></button>').join('');
  renderScene();
  if(changed){
    siteMotion.changeFacade(scene,oldImage,oldView,direction);
@@ -309,13 +270,13 @@ stage.onpointerdown=e=>{start=[e.clientX,e.clientY]};
 stage.onpointercancel=()=>start=null;
 stage.onpointerup=e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){suppressUntil=Date.now()+350;select(current+(dx<0?1:-1))}};
 new ResizeObserver(fitScene).observe(stage);
-select(document.documentElement.dataset.exhibit === 'apartment' ? 0 : 1);
+select(0);
 
 // Direct link to the furnished apartment used in the presentation.
 if (document.documentElement.dataset.exhibit === 'apartment' &&
     new URLSearchParams(location.search).get('tour') === 'q1-42-42') {
   requestAnimationFrame(() => {
-    const opening = scene.querySelector('[data-floor="5"] .hit[data-bay="5"]');
+    const opening = scene.querySelector('[data-floor="5"] .hit[data-bay="3"]');
     if (!opening) return;
     apartmentTour.choose(opening);
     apartmentTour.openFlight('q1-42-42');

@@ -5,17 +5,15 @@ const apartmentTour = (() => {
   const result = dialog.querySelector('.tour-result');
   const status = dialog.querySelector('.tour-status');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const filmAsset = (layout, extension) => 'assets/tour/'+layout.slug+'.'+extension+'?v=3';
+  const filmAsset = (layout, extension) => 'assets/tour/'+layout.slug+'.'+extension+'?v=4';
   const filmSlug = 'q1-42-42';
   const interiorCue = 71 / 24; // Interior clip offset in the recorded route.
-  // First frame of the Blender window clip, projected onto the 768 × 512 facade.
-  const windowFrame = {x: 254.63736, y: 176.48018, width: 259.17156, height: 127.74619};
   const example = dialog.querySelector('.tour-example');
   const route = dialog.querySelector('.tour-route');
   const routeMap = dialog.querySelector('#route-map');
   const toggleRoute = dialog.querySelector('.route-toggle');
   let selection, film, hit, level, tourFloor, windowPlans = [], request = 0, frame = 0, mediaLoad, routePoints = [];
-  let matchedWindow = false, clipUrl;
+  let clipUrl;
   const rooms = createRoomTour(dialog, video, moveMarker);
 
   function showRoute(show) {
@@ -27,7 +25,7 @@ const apartmentTour = (() => {
 
   function moveMarker() {
     if (routeMap.hidden || !routePoints.length) return;
-    const time = video.currentTime + (matchedWindow ? 0 : interiorCue);
+    const time = video.currentTime + interiorCue;
     const next = routePoints.findIndex(point => point[0] > time);
     const a = routePoints[next < 0 ? routePoints.length-1 : Math.max(0,next-1)];
     const b = next < 0 ? a : routePoints[next];
@@ -92,7 +90,6 @@ const apartmentTour = (() => {
     if (!layout) return;
     selection = layout;
     film = layoutBySlug.get(filmSlug);
-    matchedWindow = slug === filmSlug && current === 0 && level === 5 && hit.dataset.bay === '5';
     example.hidden = film === selection;
     video.setAttribute('aria-label', example.hidden ? 'Пролёт по выбранной планировке' : example.textContent);
     tourFloor = level;
@@ -142,24 +139,13 @@ const apartmentTour = (() => {
 
   function photographedOpening() {
     const bounds = hit.getBBox();
-    if (hit.localName === 'polygon') {
-      return {x:bounds.x+bounds.width*.5, y:bounds.y+bounds.height*.5,
-        w:bounds.width*.8, h:bounds.height*.56};
-    }
-    const panes = Math.max(2,Math.round(bounds.width/12));
-    const paneWidth = bounds.width/panes;
-    const bay = Number(hit.dataset.bay);
-    let x = bounds.x+(Math.floor((panes-1)/2)+0.5)*paneWidth;
-    let w = paneWidth*.90;
-    // These central bays use unequal mullion spacing. The third facade has
-    // full-height panes, while the first two have a horizontal transom.
-    if (level > 1 && current === 1 && bay === 3) {x = 381.5; w = 10.5;}
-    if (level > 1 && current === 2 && bay === 2) {x = 384; w = 20;}
-    const fullHeight = current === 2 && level > 1;
+    // Aim through one glass panel, clear of the balcony railing and mullions.
+    const balcony = bounds.width > 40;
     return {
-      x, w,
-      y:bounds.y+bounds.height*(fullHeight ? .50 : .32),
-      h:bounds.height*(fullHeight ? .97 : .60)
+      x:bounds.x + bounds.width * (balcony ? .68 : .58),
+      y:bounds.y + bounds.height * (balcony ? .30 : .48),
+      w:bounds.width * (balcony ? .38 : .51),
+      h:bounds.height * (balcony ? .48 : .86)
     };
   }
 
@@ -167,14 +153,14 @@ const apartmentTour = (() => {
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       video.style.opacity = '1';
-      rooms.start(matchedWindow ? 0 : 71);
+      rooms.start(71);
       return;
     }
 
-    const opening = matchedWindow ? {x: 384.5, y: 238.5} : photographedOpening();
+    const opening = photographedOpening();
     const stage = document.getElementById('stage');
-    const duration = matchedWindow ? 1650 : 2240;
-    let width, height, ratio, matrix, clip, startX, startY, endX, endY, zoomX, zoomY, endSlope;
+    const duration = 2240;
+    let width, height, ratio, matrix, clip, startX, startY, endX, endY, zoomX, zoomY;
     let started = false;
     let began;
 
@@ -188,23 +174,7 @@ const apartmentTour = (() => {
       startY = matrix.f + matrix.d * opening.y;
       endX = width / 2;
       endY = height / 2;
-      endSlope = 0;
-      if (matchedWindow) {
-        // Match the video's centered object-fit: cover at the point of handoff.
-        const cover = Math.max(width / video.videoWidth, height / video.videoHeight);
-        const frameWidth = video.videoWidth * cover;
-        const frameHeight = video.videoHeight * cover;
-        zoomX = frameWidth / (windowFrame.width * matrix.a);
-        zoomY = frameHeight / (windowFrame.height * matrix.d);
-        endX += ((opening.x - windowFrame.x) / windowFrame.width - .5) * frameWidth;
-        endY += ((opening.y - windowFrame.y) / windowFrame.height - .5) * frameHeight;
-        // Keep approaching at the initial scale rate of the Blender camera.
-        const scaleRate = .38;
-        endSlope = scaleRate * duration / 1000 / Math.max(Math.log(zoomX), Math.log(zoomY));
-      } else {
-        // The opening must pass all four edges before the photo layer is removed.
-        zoomX = zoomY = Math.max(width / (opening.w * matrix.a), height / (opening.h * matrix.d)) * 1.24;
-      }
+      zoomX = zoomY = Math.max(width / (opening.w * matrix.a), height / (opening.h * matrix.d)) * 1.24;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -217,7 +187,7 @@ const apartmentTour = (() => {
       if (width !== dialog.clientWidth || height !== dialog.clientHeight) measure();
       const progress = Math.min(1, (now - began) / duration);
       const pan = smoothStep(progress / .72);
-      const zoomProgress = smoothStep(progress) + endSlope * progress * progress * (progress - 1);
+      const zoomProgress = smoothStep(progress);
       const scaleX = Math.pow(zoomX, zoomProgress);
       const scaleY = Math.pow(zoomY, zoomProgress);
       const x = startX + (endX - startX) * pan;
@@ -238,43 +208,41 @@ const apartmentTour = (() => {
       const cropL = Math.max(0, -imageX / imageScaleX);
       const cropT = Math.max(0, -imageY / imageScaleY);
       const cropR = Math.min(768, (width - imageX) / imageScaleX);
-      const cropB = Math.min(512, (height - imageY) / imageScaleY);
+      const cropB = Math.min(432, (height - imageY) / imageScaleY);
       if (cropR > cropL && cropB > cropT) {
         const cropW = cropR - cropL;
         const cropH = cropB - cropT;
         const imageRatioX = image.naturalWidth / 768;
-        const imageRatioY = image.naturalHeight / 512;
+        const imageRatioY = image.naturalHeight / 432;
         ctx.drawImage(image, cropL * imageRatioX, cropT * imageRatioY, cropW * imageRatioX, cropH * imageRatioY,
           imageX + cropL * imageScaleX, imageY + cropT * imageScaleY, cropW * imageScaleX, cropH * imageScaleY);
       }
       ctx.restore();
 
       canvas.style.opacity = String(smoothStep(progress / .12));
-      if (!matchedWindow) {
-        const paneW = opening.w * imageScaleX;
-        const paneH = opening.h * imageScaleY;
-        const reveal = smoothStep((progress - .37) / .41);
-        // At first the glass shows the facade reflection; the interior gradually takes over.
-        ctx.save();
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.globalAlpha = reveal;
-        ctx.fillStyle = ctx.shadowColor = '#fff';
-        ctx.shadowBlur = Math.min(8, paneW * .12, paneH * .12) * ratio;
-        ctx.fillRect(x - paneW / 2, y - paneH / 2, paneW, paneH);
-        ctx.restore();
+      const paneW = opening.w * imageScaleX;
+      const paneH = opening.h * imageScaleY;
+      const reveal = smoothStep((progress - .37) / .41);
+      // At first the glass shows the facade reflection; the interior gradually takes over.
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = reveal;
+      ctx.fillStyle = ctx.shadowColor = '#fff';
+      ctx.shadowBlur = Math.min(8, paneW * .12, paneH * .12) * ratio;
+      ctx.fillRect(x - paneW / 2, y - paneH / 2, paneW, paneH);
+      ctx.restore();
 
-        video.style.opacity = reveal > 0 ? '1' : '0';
-        video.style.filter = progress < 1 ? 'brightness(' + (.57 + .43 * smoothStep((progress - .39) / .61)) + ')' : '';
-        if (!started && progress >= .58) {
-          started = true;
-          startFilm(token);
-        }
+      video.style.opacity = reveal > 0 ? '1' : '0';
+      video.style.filter = progress < 1 ? 'brightness(' + (.57 + .43 * smoothStep((progress - .39) / .61)) + ')' : '';
+      if (!started && progress >= .58) {
+        started = true;
+        startFilm(token);
       }
       if (progress === 1) {
         canvas.hidden = true;
         canvas.style.removeProperty('opacity');
         video.removeAttribute('style');
-        rooms.start(matchedWindow ? 0 : 71);
+        rooms.start(71);
         return;
       }
       frame = requestAnimationFrame(paint);
@@ -318,7 +286,7 @@ const apartmentTour = (() => {
       const prepareFilm = async () => {
         // Local servers without byte ranges otherwise seek back to frame zero.
         if (!clipUrl) {
-          const response = await fetch(filmAsset(film, matchedWindow ? 'window.mp4' : 'interior.mp4'), {signal});
+          const response = await fetch(filmAsset(film, 'interior.mp4'), {signal});
           if (!response.ok) throw new Error('Film unavailable');
           const blob = await response.blob();
           if (signal.aborted) return;

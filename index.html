@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ebe6db"><meta name="description" content="Демонстрация жилого комплекса. Интерактивный фасад, планировки квартир, карта территории и информация о комплексе."><title>Жилой квартал — интерактивное демо</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="catalog.css"><link rel="stylesheet" href="territory.css"><link rel="stylesheet" href="motion.css?v=2"><link rel="stylesheet" href="flight.css?v=6"><link rel="stylesheet" href="project.css?v=9"><link rel="preload" as="image" href="assets/hero/lake.jpg"><script defer src="catalog.js?v=4"></script><script defer src="territory-data.js?v=4"></script><script defer src="motion.js?v=4"></script><script defer src="territory.js?v=4"></script><link rel="stylesheet" href="assets/panorama/pannellum.css">
+<html lang="ru"><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ebe6db"><meta name="description" content="Демонстрация жилого комплекса. Интерактивный фасад, планировки квартир, карта территории и информация о комплексе."><title>Жилой квартал — интерактивное демо</title><link rel="stylesheet" href="style.css?v=24"><link rel="stylesheet" href="catalog.css"><link rel="stylesheet" href="territory.css"><link rel="stylesheet" href="motion.css?v=2"><link rel="stylesheet" href="flight.css?v=6"><link rel="stylesheet" href="project.css?v=24"><link rel="preload" fetchpriority="high" as="image" href="assets/hero/lake.jpg"><script defer src="catalog.js?v=24"></script><script defer src="territory-data.js?v=25"></script><script defer src="motion.js?v=4"></script><script defer src="territory.js?v=5"></script><link rel="stylesheet" href="assets/panorama/pannellum.css">
 <link rel="stylesheet" href="rooms.css">
 <script defer src="assets/panorama/pannellum.js"></script>
 <script defer src="door-tracks.js"></script>
 <script defer src="rooms.js"></script>
-<script defer src="flight.js?v=12"></script><script defer src="app.js?v=12"></script><link rel="stylesheet" href="arrival.css?v=15"><script defer src="arrival.js?v=18"></script><link rel="stylesheet" href="presentation-embed.css?v=2">
+<script defer src="flight.js?v=24"></script><script defer src="app.js?v=24"></script><link rel="stylesheet" href="arrival.css?v=25"><script defer src="arrival.js?v=24"></script><link rel="stylesheet" href="presentation-embed.css?v=25">
 <script>
   const exhibit = new URLSearchParams(location.search).get('exhibit');
   if (exhibit === 'journey' || exhibit === 'apartment') {
@@ -37,17 +37,18 @@
 <div class="facade-screen">
 <section class="hero" tabindex="-1" aria-label="Фасад корпуса"><div class="stage" id="stage"><div class="camera"><svg id="scene" role="group" aria-label="Интерактивный фасад"></svg>
 </div></div>
-<button id="floorAction" class="floorAction" hidden><span id="floorNumber"></span><span>Планировки проёма</span></button></section>
+<div class="house-caption"><strong id="active-house"></strong>Выберите окно на фасаде</div>
+<button id="floorAction" class="floorAction" hidden><span id="floorNumber"></span><span>Планировки</span></button></section>
 <section class="selector"><div class="selectorTitle"><small id="house"></small><div><strong id="num"></strong> <span id="facadeTotal"></span></div></div><div id="tabs"></div><button class="primary" id="floors">Выбрать этаж</button><div class="arrows"><button id="prev" aria-label="Предыдущий фасад">←</button><button id="next" aria-label="Следующий фасад">→</button></div></section>
 </div>
     <div class="journey-film">
     <canvas width="96" height="54" aria-hidden="true"></canvas>
     <video muted playsinline preload="none" data-poster="assets/hero/lake.jpg"
-      data-src="assets/hero/lake-journey.mp4" data-mobile-src="assets/hero/lake-journey-mobile.mp4" aria-label="Полёт над озером, облёт квартала и строительство дома"></video>
+      data-src="assets/garden/journey.mp4" data-mobile-src="assets/garden/journey-mobile.mp4" aria-label="Полёт над озером, облёт квартала и строительство дома"></video>
     </div>
     <h1>Жилой квартал</h1>
     <div class="scroll-hint">
-      <span class="lake-location">Жилой квартал на берегу</span>
+      <span class="lake-location">Жилой квартал у леса</span>
       <strong>От озера до дома</strong>
       <div class="journey-loading">
         <div class="journey-loading-label"><span>Загружаем начало видео</span><span class="journey-loading-percent" aria-hidden="true">0%</span></div>
@@ -70,11 +71,11 @@
 </div></div></section></div>
 <div class="scene-track" id="about">
 <section class="scene-surface project-section project-about" aria-labelledby="about-heading">
-  <div class="scene-visual" aria-hidden="true"></div>
+  <div class="scene-visual" aria-hidden="true"><img src="assets/garden/corner.webp" loading="lazy" alt=""></div>
   <div class="scene-content">
   <div class="project-copy">
     <h2 id="about-heading">Пять домов<br>у озера</h2>
-    <p>Утром открывайте окна в сад. Вечером выходите к воде по деревянному настилу и смотрите, как закат отражается в озере.</p>
+    <p>Утром открывайте окна в сад. Вечером пройдите через лес к озеру и посмотрите, как закат отражается в воде.</p>
     <dl class="project-facts">
       <div><dt>В глубине двора</dt><dd>Пергола для встреч и лужайка в тени деревьев.</dd></div>
       <div><dt>По дороге домой</dt><dd>Игровой городок на песке и площадка для баскетбола.</dd></div>
