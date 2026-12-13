@@ -44,7 +44,7 @@
   base.width = width;
   base.height = height;
   base.style.height = 'auto';
-  base.src = image;
+  base.dataset.src = image;
   base.alt = imageAlt || 'Жилой квартал с высоты';
   viewport.style.setProperty('--map-ratio', width + '/' + height);
   function node(tag, text, className) {
